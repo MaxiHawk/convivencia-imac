@@ -44,7 +44,7 @@ COMITES = [
 # meta = cuánto se necesita en total; meta 0 = ítem libre (sin tope)
 CATALOGO = {
     "🧂 Salado": {
-        "color": "#ff9f43",
+        "color": "#f0a04b",
         "items": [
             {"item": "Papas fritas (bolsa familiar)", "meta": 3, "unidad": "Bolsas"},
             {"item": "Snacks surtidos (ramitas, suflés, nachos)", "meta": 3, "unidad": "Bolsas"},
@@ -52,13 +52,13 @@ CATALOGO = {
         ],
     },
     "🍰 Dulce": {
-        "color": "#ff6b9d",
+        "color": "#e9799f",
         "items": [
             {"item": "Galletas dulces (surtidas)", "meta": 3, "unidad": "Paquetes"},
         ],
     },
     "🥤 Bebestible": {
-        "color": "#4fc3f7",
+        "color": "#1aa3dc",
         "items": [
             {"item": "Bebida 3L normal", "meta": 2, "unidad": "Botellas"},
             {"item": "Bebida 3L Zero / Light", "meta": 2, "unidad": "Botellas"},
@@ -67,7 +67,7 @@ CATALOGO = {
         ],
     },
     "🧻 Logística": {
-        "color": "#b0bec5",
+        "color": "#17406b",
         "estricto": True,
         "items": [
             {"item": "Vasos (respaldo)", "meta": 20, "unidad": "Vasos"},
@@ -76,7 +76,7 @@ CATALOGO = {
         ],
     },
     "🎁 Otros / Caseros": {
-        "color": "#b388ff",
+        "color": "#8e73d6",
         "items": [
             {"item": "Queque o kuchen", "meta": 0, "unidad": "Unidades"},
             {"item": "Sándwiches / miga / empanaditas", "meta": 0, "unidad": "Bandejas"},
@@ -87,58 +87,57 @@ UNIDADES = ["Bolsas", "Paquetes", "Botellas", "Cajas", "Vasos", "Litros", "Unida
 OTRO = "✏️ Otro (especificar abajo)"
 
 # ───────────────────────────────────────────────────────────────
-# 3) ESTÉTICA HOSPITAL HAWK (oscuro clínico) + MÓVIL
+# 3) ESTÉTICA HOSPITAL HAWK (claro clínico: celeste + azul marino) + MÓVIL
+#    Fuente: Montserrat (como el logo del banner)
 # ───────────────────────────────────────────────────────────────
-st.set_page_config(page_title="Convivencia IMAC 2026", page_icon="🎉", layout="wide")
+BANNER_IMG = "assets/banner.jpg"   # banner Hospital Hawk (subir a la carpeta assets)
+
+st.set_page_config(page_title="Convivencia IMAC 2026 · Hospital Hawk", page_icon="🏥", layout="wide")
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;600&display=swap');
-html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
-.stApp { background: radial-gradient(circle at 15% 0%, #0d2530 0%, #081419 55%, #050b0e 100%); color:#e3eef2; }
-h1, h2, h3 { font-family:'Rajdhani', sans-serif !important; letter-spacing:.5px; }
-.block-container { padding-top: 2rem; max-width: 1100px; }
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+:root { --celeste:#1aa3dc; --celeste-claro:#d9ecf8; --marino:#17406b; --fondo:#eef5fb; --texto:#23384f; }
+html, body, [class*="css"], .stApp, input, textarea, button, select { font-family:'Montserrat', sans-serif !important; }
+.stApp { background:linear-gradient(180deg,#f4f9fd 0%,var(--fondo) 100%); color:var(--texto); }
+h1, h2, h3 { font-family:'Montserrat', sans-serif !important; font-weight:800 !important; color:var(--marino) !important; }
+.block-container { padding-top:3rem; max-width:1100px; }
+[data-testid="stImage"] img { border-radius:16px; box-shadow:0 6px 24px rgba(23,64,107,.12); }
 
-.hero { display:flex; flex-wrap:wrap; align-items:center; gap:20px; padding:20px 24px; margin-bottom:8px;
-  border:1px solid rgba(38,198,218,.35); border-radius:16px;
-  background:linear-gradient(135deg, rgba(0,121,107,.30), rgba(38,198,218,.08));
-  box-shadow:0 0 26px rgba(38,198,218,.15); }
-.emblem { flex:0 0 auto; width:92px; height:92px; border-radius:22px; display:flex; align-items:center;
-  justify-content:center; font-size:3rem; margin:0 auto;
-  background:linear-gradient(135deg,#00897b,#26c6da); box-shadow:0 0 22px rgba(38,198,218,.45); }
-.hero-text { flex:1 1 240px; min-width:0; }
-.hero-text .tag { font-family:'Rajdhani'; font-weight:700; color:#4dd0e1; font-size:.85rem; letter-spacing:2px; }
-.hero-text h1 { color:#e0f7fa; margin:2px 0 6px 0; font-size:1.8rem; }
-.hero-text p { margin:2px 0; color:#b2dfdb; }
+.banner-img img { border-radius:16px; box-shadow:0 6px 24px rgba(23,64,107,.12); }
 
-.banner { margin:14px 0 18px 0; padding:16px 20px; border-radius:14px; text-align:center;
-  background:linear-gradient(135deg, rgba(102,187,106,.18), rgba(38,198,218,.08));
-  border:1px dashed rgba(129,199,132,.7); }
-.banner .big { font-family:'Rajdhani'; font-weight:700; font-size:1.35rem; color:#a5d6a7; }
-.banner .sub { color:#c8e6c9; font-size:.95rem; margin-top:4px; }
+.evento { display:flex; flex-wrap:wrap; align-items:center; gap:14px 28px; margin:14px 0 8px 0; padding:16px 22px;
+  background:#fff; border-radius:16px; border-left:6px solid var(--celeste); box-shadow:0 4px 18px rgba(23,64,107,.08); }
+.evento .pill { background:var(--celeste); color:#fff; font-weight:800; border-radius:999px; padding:6px 16px; font-size:.95rem; white-space:nowrap; }
+.evento h1 { margin:0; font-size:1.6rem; }
+.evento p { margin:2px 0; font-size:.95rem; }
+.muted { color:#5d7189; font-size:.82rem; }
+
+.eco { margin:12px 0 20px 0; padding:12px 18px; border-radius:14px; text-align:center;
+  background:#e6f6ee; border:1px dashed #4caf7d; color:#1e6b45; font-weight:600; }
 
 .panel-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:14px; }
-.card { border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:14px 18px; background:rgba(255,255,255,.03); }
-.cat-head { font-family:'Rajdhani'; font-weight:700; font-size:1.15rem; margin-bottom:6px; }
-.item-row { display:flex; justify-content:space-between; gap:8px; margin:8px 0 2px 0; font-size:.92rem; }
+.card { background:#fff; border-radius:14px; padding:14px 18px; box-shadow:0 3px 14px rgba(23,64,107,.07); border-top:4px solid var(--celeste); }
+.cat-head { font-weight:800; font-size:1.05rem; color:var(--marino); margin-bottom:6px; }
+.item-row { display:flex; justify-content:space-between; gap:8px; margin:8px 0 2px 0; font-size:.88rem; }
 .item-row .val { white-space:nowrap; }
-.bar-wrap { background:rgba(255,255,255,.07); border-radius:8px; height:13px; overflow:hidden; margin:3px 0 8px 0; }
+.bar-wrap { background:var(--celeste-claro); border-radius:8px; height:11px; overflow:hidden; margin:3px 0 8px 0; }
 .bar-fill { height:100%; border-radius:8px; }
-.small { color:#90a4ae; font-size:.8rem; }
-.need { color:#ffd54f; font-weight:700; }
-.ok { color:#69f0ae; font-weight:700; }
-.estricto-tag { background:rgba(255,82,82,.15); border:1px solid rgba(255,82,82,.5); color:#ff8a80;
-  border-radius:12px; padding:1px 9px; font-size:.7rem; font-weight:700; margin-left:8px; }
-.libre-tag { color:#b388ff; font-weight:700; }
+.small { color:#5d7189; font-size:.78rem; }
+.need { color:#d9822b; font-weight:800; }
+.ok { color:#2e9d62; font-weight:800; }
+.estricto-tag { background:#fdecea; border:1px solid #f19a91; color:#c0392b; border-radius:12px; padding:1px 9px; font-size:.68rem; font-weight:800; margin-left:8px; }
+.libre-tag { color:#7a5cc4; font-weight:800; }
 
-.stButton>button, .stFormSubmitButton>button { background:linear-gradient(135deg,#00897b,#26c6da); color:#04141a;
-  font-weight:700; border:none; border-radius:10px; padding:.55rem 1rem; width:100%; }
+.stButton>button, .stFormSubmitButton>button { background:var(--celeste); color:#fff; font-weight:800; border:none;
+  border-radius:999px; padding:.6rem 1rem; width:100%; }
+.stButton>button:hover, .stFormSubmitButton>button:hover { background:var(--marino); color:#fff; }
+[data-testid="stForm"] { background:#fff; border-radius:16px; border:1px solid #d6e6f3; }
 
 @media (max-width: 640px) {
-  .block-container { padding-left:.6rem; padding-right:.6rem; padding-top:1rem; }
-  .hero { justify-content:center; text-align:center; padding:16px; }
-  .hero-text h1 { font-size:1.35rem; }
-  .banner .big { font-size:1.1rem; }
+  .block-container { padding-left:.6rem; padding-right:.6rem; padding-top:2.6rem; }
+  h2 { font-size:1.3rem !important; }
+  .evento { padding:14px; } .evento h1 { font-size:1.25rem; }
 }
 </style>
 """, unsafe_allow_html=True)
@@ -227,24 +226,22 @@ def suma_item(df, categoria, item):
     return float(df[(df["Categoría"] == categoria) & (df["Aporte"] == item)]["Cantidad"].sum())
 
 # ───────────────────────────────────────────────────────────────
-# 5) CABECERA
+# 5) CABECERA: banner Hospital Hawk + datos del evento
 # ───────────────────────────────────────────────────────────────
+import os
+if os.path.exists(BANNER_IMG):
+    st.image(BANNER_IMG, width="stretch")
+
 st.markdown(f"""
-<div class="hero">
-  <div class="emblem">🏥</div>
-  <div class="hero-text">
-    <div class="tag">HOSPITAL HAWK · IMAGENOLOGÍA COMPLEJA</div>
-    <h1>🎉 {EVENTO_NOMBRE}</h1>
-    <p>📅 <b>{EVENTO_FECHA}</b></p>
-    <p>👥 Lista calculada para <b>~{N_PERSONAS} personas</b>.
-       Anótense <b>en parejas</b> (pueden ser de distintos comités).</p>
-    <p class="small">Turno de cierre: el equipo de guardia se encarga del abastecimiento. 🚫 Sin alcohol.</p>
+<div class="evento">
+  <span class="pill">🎉 {EVENTO_FECHA}</span>
+  <div>
+    <h1>{EVENTO_NOMBRE}</h1>
+    <p>👥 Lista calculada para <b>~{N_PERSONAS} personas</b>. Anótense <b>en parejas</b> (pueden ser de distintos comités).</p>
+    <p class="muted">Imagenología Compleja · Hospital Hawk — ¡divirtiéndonos mientras cerramos el semestre! 🚫 Sin alcohol.</p>
   </div>
 </div>
-<div class="banner">
-  <div class="big">♻️ Trae tu propio vaso o taza</div>
-  <div class="sub">Menos desechables. Los vasos del listado son solo de respaldo.</div>
-</div>
+<div class="eco">♻️ Trae tu propio vaso o taza · los vasos del listado son solo de respaldo</div>
 """, unsafe_allow_html=True)
 
 df = cargar_aportes()
@@ -288,6 +285,9 @@ elif not df.empty:
 # 7) FORMULARIO DE INSCRIPCIÓN (pareja)
 # ───────────────────────────────────────────────────────────────
 st.markdown("## 📝 Anoten su aporte")
+if "msg_ok" in st.session_state:   # mensaje de éxito tras registrar (sobrevive a la recarga)
+    st.success(st.session_state.pop("msg_ok"))
+    st.balloons()
 st.caption("Pónganse de acuerdo en pareja y registren **una sola vez** lo que traerán. Miren el inventario de arriba antes de elegir.")
 
 c1, c2 = st.columns(2)
@@ -327,8 +327,9 @@ with st.form("form_aporte", clear_on_submit=True):
             st.error("⚠️ Escriban qué traerán en el campo 'Otro'.")
         elif registrar_aporte(aporte, categoria, cantidad, unidad, int1.strip(), com1, int2.strip(), com2, notas.strip()):
             st.cache_data.clear()
-            st.success(f"🎉 ¡Listo, {int1.strip()} y {int2.strip()}! Quedaron con {cantidad:g} {unidad} de {aporte}.")
-            st.balloons()
+            # Guardamos el mensaje y recargamos para que el inventario de arriba se actualice al tiro
+            st.session_state["msg_ok"] = f"🎉 ¡Listo, {int1.strip()} y {int2.strip()}! Quedaron con {cantidad:g} {unidad} de {aporte}."
+            st.rerun()
         else:
             st.error("❌ No se pudo guardar. Intenten de nuevo en unos segundos.")
 
