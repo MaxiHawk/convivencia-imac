@@ -31,7 +31,7 @@ API_TIMEOUT = 12
 # ───────────────────────────────────────────────────────────────
 EVENTO_NOMBRE = "Convivencia de cierre · IMAC 2026"
 EVENTO_FECHA = "Lunes 30 de noviembre · 11:00 h"
-N_PERSONAS = 20   # 16 estudiantes + equipo docente
+N_PERSONAS = 17   # 16 estudiantes + profe (8 parejas)
 
 COMITES = [
     "Los Chupa Contraste",
@@ -47,31 +47,31 @@ CATALOGO = {
         "color": "#f0a04b",
         "items": [
             {"item": "Papas fritas (bolsa familiar)", "meta": 3, "unidad": "Bolsas"},
-            {"item": "Snacks surtidos (ramitas, suflés, nachos)", "meta": 3, "unidad": "Bolsas"},
-            {"item": "Maní o mix de frutos secos", "meta": 2, "unidad": "Bolsas"},
+            {"item": "Snacks surtidos (ramitas, suflés, nachos)", "meta": 2, "unidad": "Bolsas"},
+            {"item": "Maní o mix de frutos secos", "meta": 1, "unidad": "Bolsas"},
         ],
     },
     "🍰 Dulce": {
         "color": "#e9799f",
         "items": [
-            {"item": "Galletas dulces (surtidas)", "meta": 3, "unidad": "Paquetes"},
+            {"item": "Galletas dulces (surtidas)", "meta": 2, "unidad": "Paquetes"},
         ],
     },
     "🥤 Bebestible": {
         "color": "#1aa3dc",
         "items": [
             {"item": "Bebida 3L normal", "meta": 2, "unidad": "Botellas"},
-            {"item": "Bebida 3L Zero / Light", "meta": 2, "unidad": "Botellas"},
-            {"item": "Jugo (caja 1-1,5L)", "meta": 3, "unidad": "Cajas"},
-            {"item": "Agua mineral 1,5-2L", "meta": 2, "unidad": "Botellas"},
+            {"item": "Bebida 3L Zero / Light", "meta": 1, "unidad": "Botellas"},
+            {"item": "Jugo (caja 1-1,5L)", "meta": 2, "unidad": "Cajas"},
+            {"item": "Agua mineral 1,5-2L", "meta": 1, "unidad": "Botellas"},
         ],
     },
     "🧻 Logística": {
         "color": "#17406b",
         "estricto": True,
         "items": [
-            {"item": "Vasos (respaldo)", "meta": 20, "unidad": "Vasos"},
-            {"item": "Platos o pocillos desechables", "meta": 20, "unidad": "Unidades"},
+            {"item": "Vasos (respaldo)", "meta": 17, "unidad": "Vasos"},
+            {"item": "Platos o pocillos desechables", "meta": 17, "unidad": "Unidades"},
             {"item": "Servilletas (paquete)", "meta": 2, "unidad": "Paquetes"},
         ],
     },
@@ -84,7 +84,7 @@ CATALOGO = {
     },
 }
 UNIDADES = ["Bolsas", "Paquetes", "Botellas", "Cajas", "Vasos", "Litros", "Unidades", "Bandejas"]
-OTRO = "✏️ Otro (especificar abajo)"
+OTRO = "✏️ Otro (escribir cuál)"
 
 # ───────────────────────────────────────────────────────────────
 # 3) ESTÉTICA HOSPITAL HAWK (claro clínico: celeste + azul marino) + MÓVIL
@@ -134,6 +134,21 @@ h1, h2, h3 { font-family:'Montserrat', sans-serif !important; font-weight:800 !i
 .stButton>button:hover, .stFormSubmitButton>button:hover { background:var(--marino); color:#fff; }
 [data-testid="stForm"] { background:#fff; border-radius:16px; border:1px solid #d6e6f3; }
 
+/* Móvil: campos de 16px (iOS no hace zoom), botones grandes, ocultar menú de Streamlit */
+input, textarea { font-size:16px !important; }
+.stButton>button, .stFormSubmitButton>button { min-height:3rem; font-size:1rem; }
+#MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"] { visibility:hidden; height:0; }
+.resumen { background:#fff; border-radius:14px; padding:12px 16px; margin:10px 0; box-shadow:0 3px 14px rgba(23,64,107,.07); }
+.resumen .big { font-weight:800; color:var(--marino); font-size:1.05rem; }
+.falta-chip { display:inline-block; background:#fff4e6; color:#b8651b; border:1px solid #f3c89a; border-radius:999px;
+  padding:4px 10px; margin:4px 4px 0 0; font-size:.8rem; font-weight:600; }
+.prog { background:var(--celeste-claro); border-radius:999px; height:12px; overflow:hidden; margin:8px 0 4px 0; }
+.prog > div { height:100%; background:var(--celeste); border-radius:999px; }
+.aporte-card { background:#fff; border-radius:12px; padding:10px 14px; margin:8px 0; border-left:5px solid var(--celeste);
+  box-shadow:0 2px 10px rgba(23,64,107,.06); }
+.aporte-card .t { font-weight:700; color:var(--marino); }
+.aporte-card .s { font-size:.82rem; color:#5d7189; }
+.paso { font-weight:800; color:var(--celeste); font-size:.8rem; letter-spacing:1px; margin-top:14px; }
 @media (max-width: 640px) {
   .block-container { padding-left:.6rem; padding-right:.6rem; padding-top:2.6rem; }
   h2 { font-size:1.3rem !important; }
@@ -247,106 +262,129 @@ st.markdown(f"""
 df = cargar_aportes()
 
 # ───────────────────────────────────────────────────────────────
-# 6) PANEL EN VIVO: cuánto falta de cada cosa
+# 6) RESUMEN RÁPIDO (lo primero que se ve en el celular)
 # ───────────────────────────────────────────────────────────────
-st.markdown("## 📊 Inventario de la convivencia, en vivo")
+def estado_items(df):
+    """Devuelve lista de dicts con lo registrado y lo que falta por ítem."""
+    out = []
+    for cat, conf in CATALOGO.items():
+        for it in conf["items"]:
+            tengo = suma_item(df, cat, it["item"])
+            out.append({**it, "cat": cat, "tengo": tengo,
+                        "falta": max(0, it["meta"] - tengo) if it["meta"] else None,
+                        "estricto": conf.get("estricto", False)})
+    return out
 
-faltantes = []
-html = '<div class="panel-grid">'
-for cat, conf in CATALOGO.items():
-    estricto = conf.get("estricto", False)
-    html += f'<div class="card"><div class="cat-head">{cat}{"<span class=estricto-tag>PRIORIDAD</span>" if estricto else ""}</div>'
-    for it in conf["items"]:
-        tengo, meta = suma_item(df, cat, it["item"]), it["meta"]
-        if meta == 0:
-            html += (f'<div class="item-row"><span>{it["item"]}</span>'
-                     f'<span class="val small">{tengo:g} {it["unidad"]} &nbsp;<span class="libre-tag">libre</span></span></div>')
-            continue
-        pct = min(100, int(tengo / meta * 100))
-        falta = max(0, meta - tengo)
-        if falta > 0:
-            faltantes.append((estricto, falta, it["item"], it["unidad"]))
-        estado = '<span class="ok">✓</span>' if falta <= 0 else f'<span class="need">faltan {falta:g}</span>'
-        html += (f'<div class="item-row"><span>{it["item"]}</span>'
-                 f'<span class="val small">{tengo:g}/{meta:g} {it["unidad"]} &nbsp;{estado}</span></div>'
-                 f'<div class="bar-wrap"><div class="bar-fill" style="width:{pct}%;background:{conf["color"]};"></div></div>')
-    html += "</div>"
-html += "</div>"
-st.markdown(html, unsafe_allow_html=True)
+items_estado = estado_items(df)
+con_meta = [i for i in items_estado if i["meta"]]
+cubiertos = sum(1 for i in con_meta if i["falta"] == 0)
+pct_total = int(cubiertos / len(con_meta) * 100) if con_meta else 0
+pendientes = sorted([i for i in con_meta if i["falta"] > 0], key=lambda i: (not i["estricto"], -i["falta"]))
 
-if faltantes:
-    faltantes.sort(reverse=True)   # primero logística, luego lo que más falta
-    _, falta, item, unidad = faltantes[0]
-    st.info(f"🩺 **Triage del inventario:** lo más urgente es **{item}** (faltan {falta:g} {unidad}).")
-elif not df.empty:
-    st.success("✅ **Inventario completo.** ¡Gracias, equipo! Nos vemos el lunes 🎉")
+chips = "".join(f'<span class="falta-chip">{i["item"].split(" (")[0]} · faltan {i["falta"]:g}</span>' for i in pendientes)
+st.markdown(f"""
+<div class="resumen">
+  <div class="big">📊 {cubiertos} de {len(con_meta)} ítems cubiertos</div>
+  <div class="prog"><div style="width:{pct_total}%"></div></div>
+  {'<div class="small" style="margin-top:6px;">Lo que aún falta (primero lo urgente):</div>' + chips if pendientes
+   else '<div class="ok" style="margin-top:6px;">✅ ¡Inventario completo! Gracias, equipo 🎉</div>'}
+</div>
+""", unsafe_allow_html=True)
 
 # ───────────────────────────────────────────────────────────────
-# 7) FORMULARIO DE INSCRIPCIÓN (pareja)
+# 7) REGISTRO EN PAREJA (sin st.form: los campos reaccionan al tiro)
 # ───────────────────────────────────────────────────────────────
+CAMPOS = ["cat_sel", "item_sel", "int1", "com1", "int2", "com2", "cant", "otro", "notas"]
+if st.session_state.pop("reset_form", False):      # limpiar tras un registro exitoso
+    for k in CAMPOS:
+        st.session_state.pop(k, None)
+
 st.markdown("## 📝 Anoten su aporte")
-if "msg_ok" in st.session_state:   # mensaje de éxito tras registrar (sobrevive a la recarga)
+if "msg_ok" in st.session_state:
     st.success(st.session_state.pop("msg_ok"))
     st.balloons()
-st.caption("Pónganse de acuerdo en pareja y registren **una sola vez** lo que traerán. Miren el inventario de arriba antes de elegir.")
 
-c1, c2 = st.columns(2)
-with c1:
-    categoria = st.selectbox("Categoría", list(CATALOGO.keys()), key="cat_sel")
-with c2:
-    item_sel = st.selectbox("¿Qué traerán?", [it["item"] for it in CATALOGO[categoria]["items"]] + [OTRO], key="item_sel")
+st.markdown('<div class="paso">PASO 1 · ¿QUÉ TRAERÁN?</div>', unsafe_allow_html=True)
+categoria = st.pills("Categoría", list(CATALOGO.keys()), default=list(CATALOGO.keys())[0],
+                     key="cat_sel", label_visibility="collapsed") or list(CATALOGO.keys())[0]
 
-unidad_def = next((it["unidad"] for it in CATALOGO[categoria]["items"] if it["item"] == item_sel), "Unidades")
+def etiqueta(nombre):
+    """Muestra cuánto falta junto al nombre del ítem."""
+    for i in items_estado:
+        if i["cat"] == categoria and i["item"] == nombre:
+            if i["meta"] == 0:
+                return f"{nombre}  ·  libre"
+            return f"{nombre}  ·  ✓ cubierto" if i["falta"] == 0 else f"{nombre}  ·  faltan {i['falta']:g} {i['unidad'].lower()}"
+    return nombre
 
-with st.form("form_aporte", clear_on_submit=True):
-    st.markdown("**Integrantes de la pareja**")
-    p1, p2 = st.columns(2)
-    with p1:
-        int1 = st.text_input("Integrante 1 (nombre y apellido)")
-        com1 = st.selectbox("Comité de integrante 1", COMITES, key="c1")
-    with p2:
-        int2 = st.text_input("Integrante 2 (nombre y apellido)")
-        com2 = st.selectbox("Comité de integrante 2", COMITES, key="c2")
+opciones = [it["item"] for it in CATALOGO[categoria]["items"]] + [OTRO]
+item_sel = st.radio("Ítem", opciones, format_func=etiqueta, key="item_sel", label_visibility="collapsed")
+if item_sel not in opciones:
+    item_sel = opciones[0]
+otro_detalle = st.text_input("¿Qué traerán?", placeholder="Ej: brownies caseros", key="otro") if item_sel == OTRO else ""
+unidad = next((it["unidad"] for it in CATALOGO[categoria]["items"] if it["item"] == item_sel), "Unidades")
+cantidad = st.number_input(f"Cantidad ({unidad.lower()})", min_value=1, value=1, step=1, key="cant")
 
-    f1, f2 = st.columns(2)
-    with f1:
-        cantidad = st.number_input("Cantidad", min_value=1.0, value=1.0, step=1.0)
-    with f2:
-        unidad = st.selectbox("Unidad", UNIDADES, index=UNIDADES.index(unidad_def))
-    otro_detalle = st.text_input("Si eligieron 'Otro', escriban qué traerán", placeholder="Ej: brownies caseros")
-    notas = st.text_area("Notas (opcional)", placeholder="Sabor, si es vegano/sin gluten, etc.")
-    enviado = st.form_submit_button("✅ Registrar aporte")
+st.markdown('<div class="paso">PASO 2 · ¿QUIÉNES SON?</div>', unsafe_allow_html=True)
+int1 = st.text_input("Integrante 1 (nombre y apellido)", key="int1")
+com1 = st.pills("Comité integrante 1", COMITES, key="com1")
+int2 = st.text_input("Integrante 2 (nombre y apellido)", key="int2")
+com2 = st.pills("Comité integrante 2", COMITES, key="com2")
+notas = st.text_input("Notas (opcional)", placeholder="Sabor, vegano, sin gluten…", key="notas")
 
-    if enviado:
-        aporte = otro_detalle.strip() if item_sel == OTRO else item_sel
-        if not int1.strip() or not int2.strip():
-            st.error("⚠️ Faltan nombres: el registro es en pareja, completen ambos integrantes.")
-        elif int1.strip().casefold() == int2.strip().casefold():
-            st.error("⚠️ Los dos integrantes no pueden ser la misma persona.")
-        elif not aporte:
-            st.error("⚠️ Escriban qué traerán en el campo 'Otro'.")
-        elif registrar_aporte(aporte, categoria, cantidad, unidad, int1.strip(), com1, int2.strip(), com2, notas.strip()):
-            st.cache_data.clear()
-            # Guardamos el mensaje y recargamos para que el inventario de arriba se actualice al tiro
-            st.session_state["msg_ok"] = f"🎉 ¡Listo, {int1.strip()} y {int2.strip()}! Quedaron con {cantidad:g} {unidad} de {aporte}."
-            st.rerun()
-        else:
-            st.error("❌ No se pudo guardar. Intenten de nuevo en unos segundos.")
+st.markdown('<div class="paso">PASO 3 · CONFIRMAR</div>', unsafe_allow_html=True)
+if st.button("✅ Registrar aporte", type="primary"):
+    aporte = otro_detalle.strip() if item_sel == OTRO else item_sel
+    errores = []
+    if not int1.strip() or not int2.strip():
+        errores.append("completen el nombre de **ambos** integrantes")
+    elif int1.strip().casefold() == int2.strip().casefold():
+        errores.append("los dos integrantes no pueden ser la misma persona")
+    if not com1 or not com2:
+        errores.append("elijan el **comité** de cada integrante")
+    if not aporte:
+        errores.append("escriban qué traerán en 'Otro'")
+    if errores:
+        st.error("⚠️ Falta algo: " + "; ".join(errores) + ".")
+    elif registrar_aporte(aporte, categoria, cantidad, unidad, int1.strip(), com1, int2.strip(), com2, notas.strip()):
+        st.cache_data.clear()
+        st.session_state["msg_ok"] = f"🎉 ¡Listo, {int1.strip()} y {int2.strip()}! Quedaron con {cantidad:g} {unidad.lower()} de {aporte}."
+        st.session_state["reset_form"] = True
+        st.rerun()
+    else:
+        st.error("❌ No se pudo guardar. Intenten de nuevo en unos segundos.")
 
 # ───────────────────────────────────────────────────────────────
-# 8) LISTADO DE APORTES
+# 8) DETALLE: inventario completo y aportes registrados (plegables)
 # ───────────────────────────────────────────────────────────────
-st.markdown("## 📋 Aportes registrados")
-df = cargar_aportes()
-if df.empty:
-    st.caption("Aún no hay aportes. ¡Sean la primera pareja! ⚡")
-else:
-    st.caption(f"{len(df)} aporte(s) registrado(s).")
-    st.dataframe(df[["Aporte", "Cantidad", "Unidad", "Pareja", "Comités", "Categoría"]]
-                 .sort_values(["Categoría", "Aporte"]),
-                 hide_index=True, width="stretch")
+st.markdown("## 📋 Detalle")
+with st.expander("📊 Inventario completo por categoría"):
+    html = '<div class="panel-grid">'
+    for cat, conf in CATALOGO.items():
+        html += f'<div class="card"><div class="cat-head">{cat}{"<span class=estricto-tag>PRIORIDAD</span>" if conf.get("estricto") else ""}</div>'
+        for i in [x for x in items_estado if x["cat"] == cat]:
+            if i["meta"] == 0:
+                html += (f'<div class="item-row"><span>{i["item"]}</span>'
+                         f'<span class="val small">{i["tengo"]:g} {i["unidad"]} <span class="libre-tag">libre</span></span></div>')
+                continue
+            pct = min(100, int(i["tengo"] / i["meta"] * 100))
+            est = '<span class="ok">✓</span>' if i["falta"] == 0 else f'<span class="need">faltan {i["falta"]:g}</span>'
+            html += (f'<div class="item-row"><span>{i["item"]}</span><span class="val small">{i["tengo"]:g}/{i["meta"]:g} {est}</span></div>'
+                     f'<div class="bar-wrap"><div class="bar-fill" style="width:{pct}%;background:{conf["color"]};"></div></div>')
+        html += "</div>"
+    st.markdown(html + "</div>", unsafe_allow_html=True)
 
-st.divider()
+with st.expander(f"👥 Aportes registrados ({len(df)})", expanded=not df.empty):
+    if df.empty:
+        st.caption("Aún no hay aportes. ¡Sean la primera pareja! ⚡")
+    else:
+        import html as _h   # escapar texto escrito por estudiantes
+        cards = ""
+        for _, r in df.sort_values(["Categoría", "Aporte"]).iterrows():
+            cards += (f'<div class="aporte-card"><div class="t">{_h.escape(r["Aporte"])} · {r["Cantidad"]:g} {_h.escape(r["Unidad"].lower())}</div>'
+                      f'<div class="s">{_h.escape(r["Pareja"])}<br>{_h.escape(r["Comités"])}</div></div>')
+        st.markdown(cards, unsafe_allow_html=True)
+
 if st.button("🔄 Actualizar"):
     st.cache_data.clear()
     st.rerun()
